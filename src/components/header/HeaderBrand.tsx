@@ -29,7 +29,7 @@ export function HeaderBrand({
         />
       )}
       {!partner.wordmarkUrl && (!isMobile || !partner.logoUrl) && (
-        <span className="max-w-[40vw] truncate text-sm font-bold text-logo-color min-[1000px]:max-w-[200px]">
+        <span className="max-w-[55vw] truncate text-sm font-bold text-logo-color min-[1000px]:max-w-[200px]">
           {partner.name}
         </span>
       )}
