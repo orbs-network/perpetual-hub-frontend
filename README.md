@@ -32,7 +32,7 @@ connecting a wallet and signing requests have their normal live meaning.
 Keep the requested `VITE_PARTNER` and run `npm run dev`. Partners without active
 chains automatically see the read-only app and coming-soon notice described
 below; no preview flag is needed. Color-preview links (`?themeBg=…&themeAccent=…`)
-work in the dev server. Approved partners retain normal wallet/trading behavior.
+work in the dev server. For non-interactive button style examples, open `?themePreview=components` locally; these examples do not enable trading. Approved partners retain normal wallet/trading behavior.
 Account/funded states and the wallet picker cannot be verified while approval
 is pending. Connection failures and invalid discovery still show Retry.
 
