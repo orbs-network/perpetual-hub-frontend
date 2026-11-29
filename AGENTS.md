@@ -6,7 +6,7 @@ there is no required sibling backend, TEE, contracts or private monorepo checkou
 Read docs/changelog.md before changing code. Preserve documented behavior and
 record completed changes plus their test gaps there. Keep each task on its own
 codex/ branch unless it is part of the same logical change. This branch rule is
-for upstream contributors; partner launches follow the partner-launch skill and
+for upstream contributors; partner launches follow the perpetual-hub-dex-launch skill and
 stay on the checked-out branch. Do not add backward compatibility unless requested.
 
 Use the existing components, partner tokens and translations. Preserve keyboard
@@ -16,10 +16,10 @@ must never replace server validation. Submission prices remain exact 1e18 values
 with explicit source conversions and market tick rounding.
 
 For theme, colors, logos, wordmarks, favicon or branding metadata work, read
-`.agents/skills/perpetual-hub-theme/SKILL.md` and its relevant appearance reference.
+[https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-theme/SKILL.md](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-theme/SKILL.md) and its relevant appearance reference.
 It explains the single-theme configuration, affected surfaces and verification.
 
-For partner launch or updates, read `.agents/skills/partner-launch/SKILL.md`.
+For partner launch or updates, read [https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-dex-launch/SKILL.md](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-dex-launch/SKILL.md).
 It owns the install/check, hosting, live verification and activation handoff
 procedure. When build scripts, Node requirements, public env settings, discovery
 or hosting behavior change, review and update that skill in the same change.

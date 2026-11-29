@@ -52,13 +52,13 @@ only the backend identity; chain discovery does not configure the appearance.
 The current configuration has one palette and no theme-switching control.
 
 Agents changing colors, logos, fonts or branding metadata should use
-[$perpetual-hub-theme](.agents/skills/perpetual-hub-theme/SKILL.md). The skill maps
+[$perpetual-hub-theme](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-theme/SKILL.md). The skill maps
 the configuration to UI surfaces and explains asset placement and verification.
 
 For a partner-owned website launch or update, use
-[$partner-launch](.agents/skills/partner-launch/SKILL.md). It maintains the build,
+[$perpetual-hub-dex-launch](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-dex-launch/SKILL.md). It maintains the build,
 hosting, current-pricing checks, live verification, private `DEPLOYMENT.md` record
-and separate trading-activation handoff alongside this code. Read `AGENTS.md`
+and separate trading-activation handoff in the shared agent-skills repository. Read `AGENTS.md`
 explicitly after cloning; `CLAUDE.md` imports it for Claude Code. There is only
 one procedure to maintain.
 Changes to build scripts, Node requirements, env settings, discovery or hosting
