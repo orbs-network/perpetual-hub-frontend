@@ -14,7 +14,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:5174/`. The development server uses port 5174 and fails
+Open `http://localhost:5174/`. If port 5174 is busy, use `npm run dev -- --port <free-port>`. The development server uses port 5174 and fails
 instead of moving to another port if that listener is occupied.
 The example selects the `global` backend
 partner with the generic Perpetual Hub appearance and the public production API.
