@@ -27,54 +27,32 @@ previews use those same endpoints directly with the browser's actual origin.
 Trading actions use the configured backend;
 connecting a wallet and signing requests have their normal live meaning.
 
-## Preview branding before partner activation
-
-Keep the requested `VITE_PARTNER` and run `npm run dev`. Partners without active
-chains automatically see the read-only app and coming-soon notice described
-below; no preview flag is needed. Color-preview links (`?themeBg=…&themeAccent=…`)
-work in the dev server. For non-interactive button style examples, open `?themePreview=components` locally; these examples do not enable trading. Approved partners retain normal wallet/trading behavior.
-Account/funded states and the wallet picker cannot be verified while approval
-is pending. Connection failures and invalid discovery still show Retry.
-
 ## Configure the partner and chains
 
-This app has one partner and one appearance. Set the required `VITE_PARTNER` in
-`.env.local` (or your hosting build environment) to the backend partner ID. The
-value is used directly for API headers, WebSocket subscriptions, referral scope
-and signing keys; there is no preset registry, alias or fallback identity.
-Missing or invalid partner IDs fail the build. Changes require a rebuild.
-Wallet icon URLs and referral links use the current browser origin; no frontend
-deployment origin is configured at build time.
+The backend partner ID is always `global` for API headers, WebSocket subscriptions,
+referral scope and signing. Set the optional `VITE_AFFILIATE_ID` in `.env.local`
+or the hosting build environment to show a referral join dialog before enabling
+trading. The app checks the code on startup: an unregistered code shows a pending
+notice and disables Enable Trading until a subsequent check succeeds. A failed
+check shows a separate retry notice. Connecting a wallet, accepting terms and confirming the referral are
+required before signing and linking. Opening orders require a fresh backend referral check
+matching the configured affiliate ID. Accounts linked to another code cannot open
+orders; cancellation and reduce-only exits remain available to existing authenticated
+sessions. A user without a session must first satisfy the affiliate requirement to
+enable trading, including for exits. The configured ID
+takes precedence over `?ref=`. This client-side restriction does not enforce
+attribution on other clients; the backend remains authoritative. Changes require a rebuild. Wallet icon URLs
+and referral links use the current browser origin.
 
-Keep the existing default theme in `src/config/partners/default.ts` for now.
-The agent can configure its theme tokens there later. `VITE_PARTNER` selects
-only the backend identity; chain discovery does not configure the appearance.
-The current configuration has one palette and no theme-switching control.
+Appearance is configured separately in `src/config/partners/default.ts`. For
+branding use [$perpetual-hub-theme](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-theme/SKILL.md).
+For a partner-owned launch use [$perpetual-hub-dex-launch](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-dex-launch/SKILL.md).
+Changes to build scripts, environment settings, discovery or hosting must update
+the launch skill in the same change.
 
-Agents changing colors, logos, fonts or branding metadata should use
-[$perpetual-hub-theme](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-theme/SKILL.md). The skill maps
-the configuration to UI surfaces and explains asset placement and verification.
-
-For a partner-owned website launch or update, use
-[$perpetual-hub-dex-launch](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-dex-launch/SKILL.md). It maintains the build,
-hosting, current-pricing checks, live verification, private `DEPLOYMENT.md` record
-and separate trading-activation handoff in the shared agent-skills repository. Read `AGENTS.md`
-explicitly after cloning; `CLAUDE.md` imports it for Claude Code. There is only
-one procedure to maintain.
-Changes to build scripts, Node requirements, env settings, discovery or hosting
-must update the skill in the same change. A launch prompt carries partner data
-and pre-clone safeguards rather than another copy of these steps.
-
-Before activation, a validated empty chain response shows the branded app with
-public market data and a persistent coming-soon status: a non-dismissible toast
-on desktop and a compact row with reserved space below the navbar on mobile.
-Market/configuration failures are reported independently with Retry controls
-in failed panels. Generic network errors do not establish missing origin approval. The navbar chain selector and all wallet connection buttons are hidden;
-private account data and financial actions remain disabled, and display metadata uses zero contract/collateral addresses.
-The requested partner identity is preserved; only allowlisted public GET reads
-use the existing public data lane. Approval takes effect on the next page load
-when discovery returns valid active chains. Connection failures and malformed
-responses still show the startup error and Retry.
+A validated empty discovery response shows a read-only coming-soon state;
+network failures and invalid discovery show Retry. The current temporary
+transport serves the global lane.
 
 At startup, `src/api/partnerChains.ts` calls the async `fetchPartnerChains(partnerId)`
 boundary. For now it is an explicitly temporary mock API, serving the existing
@@ -106,10 +84,10 @@ Configure document URLs in `src/config/partners/default.ts` when available.
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_PARTNER` | Required backend partner ID, used directly; the example and temporary mock use `global`. |
+| `VITE_AFFILIATE_ID` | Optional default referral code linked with wallet approval for users without a linked code. Up to 30 letters, numbers, underscores or hyphens; normalized to uppercase. |
 | `VITE_WALLETCONNECT_PROJECT_ID` | Your own optional WalletConnect project ID for QR/mobile wallet pairing. Injected browser wallets remain available without it. |
 
-The partner ID and WalletConnect deployment inputs are validated once through
+The affiliate ID and WalletConnect deployment inputs are validated once through
 `src/config/partners/environment.ts` in both Vite and the browser. The environment
 example lists every supported user setting. An empty WalletConnect project ID
 leaves injected wallets available.
@@ -159,7 +137,7 @@ copyright attribution in `public/licenses/indicator-calculations.txt`.
 
 ## Public application boundary
 
-The app includes trading, portfolio/history, rewards/referrals, points
+The app includes trading, portfolio/history, referral linking
 and the public rollup explorer. Administration screens,
 operator APIs, internal BI/telemetry, runtime backend/brand selectors, test-wallet
 connectors, private deployment tooling and the proprietary chart bundle are
@@ -179,7 +157,7 @@ npm run lint
 npm run build
 ```
 
-CI runs these checks from this repository alone with the partner ID from the
+CI runs these checks from this repository alone with the public settings from the
 environment example.
 A read-only RPC reachability check is also available with
 `npm run smoke:rpc -- --origin <frontend-origin>`. Its CORS probes require the

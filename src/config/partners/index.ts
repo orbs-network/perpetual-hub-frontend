@@ -1,6 +1,7 @@
 import type { PartnerConfig, ThemeColors } from './types';
 import { createPartnerConfig } from './default';
 import { resolvePublicEnvironment } from './environment';
+import { PARTNER_ID } from './identity';
 
 export type {
   PartnerConfig,
@@ -12,7 +13,7 @@ export type {
 
 export const publicEnvironment = resolvePublicEnvironment(import.meta.env);
 
-export const partner: PartnerConfig = createPartnerConfig(publicEnvironment.partnerId);
+export const partner: PartnerConfig = createPartnerConfig(PARTNER_ID);
 
 let appliedThemeColors: ThemeColors = partner.theme;
 const appliedThemeColorListeners = new Set<() => void>();

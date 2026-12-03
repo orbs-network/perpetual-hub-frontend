@@ -1,4 +1,11 @@
 {
+  "Affiliate ID is pending. Trading will be available when it is registered.": "アフィリエイトIDは登録待ちです。登録後に取引できるようになります。",
+  "Unable to verify the affiliate ID. Please retry.": "アフィリエイトIDを確認できませんでした。もう一度お試しください。",
+  "Confirm trading partner": "取引パートナーの確認",
+  "To trade on {{appName}}, sign a message linking your wallet to referral code {{code}}.": "<strong>{{appName}}</strong>で取引するには、メッセージに署名してウォレットを紹介コード「<strong>{{code}}</strong>」に紐付けてください。",
+  "Sign to link wallet": "署名してウォレットを紐付ける",
+  "Unable to verify the referral code. Please retry.": "紹介コードを確認できませんでした。もう一度お試しください。",
+  "This account is linked to {{linkedCode}}. Opening trades requires {{code}}.": "このアカウントは {{linkedCode}} に連携されています。新規取引には {{code}} が必要です。",
   "Loading supported chains…": "対応ネットワークを読み込み中…",
   "Unable to load supported chains. Please try again.": "対応ネットワークを読み込めませんでした。もう一度お試しください。",
   "Chart controls": "チャート操作",
@@ -82,8 +89,6 @@
     "navigationMenu": "ナビゲーションメニュー",
     "trade": "取引",
     "portfolio": "ポートフォリオ",
-    "rewards": "リワード",
-    "points": "ポイント",
     "deposit": "入金",
     "tradeOnMobile": "モバイルで取引"
   },

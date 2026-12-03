@@ -26,18 +26,6 @@ export function HeaderDesktopNavigation({
       >
         {t("header.portfolio")}
       </HeaderNavLink>
-      <HeaderNavLink
-        to={ROUTE_PATHS.rewards}
-        active={pathname === ROUTE_PATHS.rewards}
-      >
-        {t("header.rewards")}
-      </HeaderNavLink>
-      <HeaderNavLink
-        to={ROUTE_PATHS.points}
-        active={pathname === ROUTE_PATHS.points}
-      >
-        {t("header.points")}
-      </HeaderNavLink>
     </>
   );
 }

@@ -1,4 +1,11 @@
 {
+  "Affiliate ID is pending. Trading will be available when it is registered.": "联盟推广 ID 尚待注册，注册后即可交易。",
+  "Unable to verify the affiliate ID. Please retry.": "无法验证联盟推广 ID，请重试。",
+  "Confirm trading partner": "确认交易合作伙伴",
+  "To trade on {{appName}}, sign a message linking your wallet to referral code {{code}}.": "要在 <strong>{{appName}}</strong> 上交易，请签署一条消息，将您的钱包与推荐码 <strong>{{code}}</strong> 关联。",
+  "Sign to link wallet": "签名并关联钱包",
+  "Unable to verify the referral code. Please retry.": "无法验证推荐码，请重试。",
+  "This account is linked to {{linkedCode}}. Opening trades requires {{code}}.": "此账户已绑定 {{linkedCode}}。开仓需要使用 {{code}}。",
   "Loading supported chains…": "正在加载支持的网络…",
   "Unable to load supported chains. Please try again.": "无法加载支持的网络。请重试。",
   "Chart controls": "图表控件",
@@ -82,8 +89,6 @@
     "navigationMenu": "导航菜单",
     "trade": "交易",
     "portfolio": "投资组合",
-    "rewards": "奖励",
-    "points": "积分",
     "deposit": "存款",
     "tradeOnMobile": "在手机上交易"
   },

@@ -1,4 +1,4 @@
-/** Backend partner identity supplied by the build environment. */
+/** Backend partner identity. */
 export type PartnerId = string;
 
 export interface PartnerChainMetadata {
@@ -105,8 +105,6 @@ export interface ThemeColors {
 }
 
 export interface PartnerFeatureFlags {
-  /** Generate referral codes instead of asking the user to choose one. */
-  autoGenerateReferralCode?: boolean;
   orderSizeInlineCounterpart?: boolean;
   pillTradingAccountActions?: boolean;
   themedOrderButtons?: boolean;

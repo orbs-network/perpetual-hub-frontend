@@ -1,4 +1,11 @@
 {
+  "Affiliate ID is pending. Trading will be available when it is registered.": "L’identifiant affilié est en attente. Le trading sera disponible après son enregistrement.",
+  "Unable to verify the affiliate ID. Please retry.": "Impossible de vérifier l’identifiant affilié. Veuillez réessayer.",
+  "Confirm trading partner": "Confirmer le partenaire de trading",
+  "To trade on {{appName}}, sign a message linking your wallet to referral code {{code}}.": "Pour trader sur <strong>{{appName}}</strong>, signez un message pour associer votre portefeuille au code de parrainage <strong>{{code}}</strong>.",
+  "Sign to link wallet": "Signer pour associer le portefeuille",
+  "Unable to verify the referral code. Please retry.": "Impossible de vérifier le code de parrainage. Veuillez réessayer.",
+  "This account is linked to {{linkedCode}}. Opening trades requires {{code}}.": "Ce compte est associé à {{linkedCode}}. Pour ouvrir des positions, le code {{code}} est requis.",
   "Loading supported chains…": "Chargement des réseaux pris en charge…",
   "Unable to load supported chains. Please try again.": "Impossible de charger les réseaux pris en charge. Veuillez réessayer.",
   "Chart controls": "Commandes du graphique",
@@ -82,8 +89,6 @@
     "navigationMenu": "Menu De Navigation",
     "trade": "Trader",
     "portfolio": "Portefeuille",
-    "rewards": "Récompenses",
-    "points": "Points",
     "deposit": "Dépôt",
     "tradeOnMobile": "Trader Sur Mobile"
   },

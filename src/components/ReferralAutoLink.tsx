@@ -9,7 +9,11 @@ import {
   normalizePartnerId,
   normalizeReferralCode,
 } from "@/api/referrals";
-import { partner } from "@/config/partners";
+import { partner, publicEnvironment } from "@/config/partners";
+import { useAuth } from "@/hooks/useAuth";
+import { verifyAffiliateCode } from "@/hooks/useAffiliateCodeStatus";
+import { AFFILIATE_SUMMARY_STALE_TIME_MS } from "@/hooks/useAffiliateGate";
+import { useAffiliateGateStore } from "@/stores/affiliateGateStore";
 import {
   hasAcceptedTermsInState,
   useFirstInteractionStore,
@@ -43,7 +47,8 @@ function stripReferralCodeParam(search: string) {
 
 export function ReferralAutoLink() {
   const { t } = useTranslation();
-  const { address } = useAccount();
+  const { address, isConnected } = useAccount();
+  const { connect } = useAuth();
   const { signTypedDataAsync } = useSignTypedData();
   const { chainId } = useCurrentPartnerChain();
   const location = useLocation();
@@ -52,7 +57,11 @@ export function ReferralAutoLink() {
   const [dismissedPromptKeys, setDismissedPromptKeys] = useState<Set<string>>(
     () => new Set(),
   );
-  const code = useReferralCodeParam();
+  const referralCode = useReferralCodeParam();
+  const code = publicEnvironment.affiliateId || referralCode;
+  const gateRequested = useAffiliateGateStore((state) => state.requested);
+  const dismissGate = useAffiliateGateStore((state) => state.dismiss);
+  const completeGate = useAffiliateGateStore((state) => state.complete);
   const partnerId = normalizePartnerId(partner.id);
   const walletAddress = address;
   const walletAddressRef = useLatestRef(walletAddress);
@@ -73,19 +82,23 @@ export function ReferralAutoLink() {
     );
   }, [location.hash, location.pathname, location.search, navigate]);
 
-  const { data: referralSummary, isFetching: isReferralSummaryFetching } =
+  const { data: referralSummary, isSuccess: hasReferralSummary, isError: referralError, refetch: refetchReferral, isFetching: isReferralSummaryFetching } =
     useQuery({
       queryKey: ["referralSummary", partnerId, walletAddress],
       queryFn: ({ signal }) =>
         getUserReferralSummary(partnerId, walletAddress!, signal),
       enabled: !!walletAddress && !!code,
+      staleTime: AFFILIATE_SUMMARY_STALE_TIME_MS,
       retry: 1,
     });
 
   const { mutate: linkCode, isPending } = useMutation({
-    mutationFn: async (targetCode: string) => {
+    mutationFn: async ({ targetCode }: { targetCode: string; source: "url" | "affiliate" }) => {
       if (!walletAddress || !targetCode) {
         throw new Error(t("Wallet or referral code is not ready"));
+      }
+      if (publicEnvironment.affiliateId) {
+        await verifyAffiliateCode(queryClient, publicEnvironment.affiliateId, 0);
       }
       const timestamp = Date.now();
       const signature = await signTypedDataAsync(
@@ -108,49 +121,65 @@ export function ReferralAutoLink() {
         signature,
       });
     },
-    onSuccess: () => {
+    onSuccess: (_data, { targetCode, source }) => {
       queryClient.invalidateQueries({
         queryKey: ["referralSummary", partnerId, walletAddress],
       });
-      clearReferralCodeParam();
+      setDismissedPromptKeys((previous) => new Set(previous).add(`join:${partnerId}:${walletAddress!.toLowerCase()}:${targetCode}`));
+      if (source === "url") clearReferralCodeParam();
+      completeGate();
       toast.success(t("Referral Code Linked"));
     },
-    onError: () => {
-      toast.error(t("Failed To Link Code"));
+    onError: (error) => {
+      if (error.message !== "Affiliate referral code is pending") {
+        toast.error(t("Failed To Link Code"));
+      }
     },
   });
 
-  const promptKey = useMemo(() => {
-    if (!walletAddress || !code) return "";
-    if (!hasAcceptedTerms) return "";
-    return `${partnerId}:${walletAddress.toLowerCase()}:${code}`;
-  }, [code, partnerId, hasAcceptedTerms, walletAddress]);
-  const confirmCode = promptKey ? code : "";
-  const joinDismissKey = promptKey ? `join:${promptKey}` : "";
-  const showJoinPrompt =
-    !!confirmCode &&
-    !isReferralSummaryFetching &&
-    !dismissedPromptKeys.has(joinDismissKey);
+  const guestAffiliateKey = `guest:${partnerId}:${publicEnvironment.affiliateId}`;
+  const promptKey = walletAddress && code && hasAcceptedTerms
+    ? `${partnerId}:${walletAddress.toLowerCase()}:${code}` : "";
+  const joinDismissKey = promptKey ? `join:${promptKey}` : guestAffiliateKey;
+  const linkedCode = referralSummary?.linkedCode?.code;
+  const affiliateMismatch = !!publicEnvironment.affiliateId && !!linkedCode &&
+    normalizeReferralCode(linkedCode) !== publicEnvironment.affiliateId;
+  const affiliateLinked = !!publicEnvironment.affiliateId && !!linkedCode && !affiliateMismatch;
+  const showConnectedPrompt = !!promptKey && isConnected &&
+    (!isReferralSummaryFetching || hasReferralSummary) &&
+    ((hasReferralSummary && (publicEnvironment.affiliateId ? !affiliateLinked : !!referralCode)) ||
+      (!!publicEnvironment.affiliateId && referralError));
+  const showJoinPrompt = showConnectedPrompt &&
+    (publicEnvironment.affiliateId ? gateRequested : !dismissedPromptKeys.has(joinDismissKey));
   const handleOpenChange = (open: boolean) => {
     if (open || isPending) return;
-
-    if (!joinDismissKey) return;
-
-    clearReferralCodeParam();
+    dismissGate();
+    if (!publicEnvironment.affiliateId) clearReferralCodeParam();
     setDismissedPromptKeys((previous) => {
-      if (previous.has(joinDismissKey)) return previous;
       const next = new Set(previous);
       next.add(joinDismissKey);
+      if (publicEnvironment.affiliateId) next.add(guestAffiliateKey);
       return next;
     });
   };
 
   return (
     <ReferralJoinModal
-      code={confirmCode}
+      code={code}
       isJoining={isPending}
-      linkedCode={referralSummary?.linkedCode?.code}
-      onJoin={() => linkCode(confirmCode)}
+      isConnected={isConnected}
+      linkedCode={linkedCode}
+      affiliateRequired={!!publicEnvironment.affiliateId}
+      affiliateMismatch={affiliateMismatch}
+      referralError={referralError}
+      onRetry={() => { void refetchReferral(); }}
+      onJoin={() => {
+        if (!isConnected) {
+          connect();
+          return;
+        }
+        linkCode({ targetCode: code, source: publicEnvironment.affiliateId ? "affiliate" : "url" });
+      }}
       onOpenChange={handleOpenChange}
       open={showJoinPrompt}
     />

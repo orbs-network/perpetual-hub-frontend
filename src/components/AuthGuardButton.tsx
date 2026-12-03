@@ -1,5 +1,5 @@
 import { getCollateralSymbol } from "@/utils/collateralDisplay";
-import { useCallback, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { useAuth } from "../hooks/useAuth";
@@ -22,6 +22,10 @@ import { useSwitchToSupportedChain } from "@/hooks/useSwitchToSupportedChain";
 import { useTargetChain } from "@/hooks/useTargetChain";
 import { DepositForm } from "./deposit/DepositForm";
 import { useFirstInteractionStore } from "@/stores/firstInteractionStore";
+import { AFFILIATE_SUMMARY_STALE_TIME_MS, useAffiliateGate } from "@/hooks/useAffiliateGate";
+import { useAffiliateCodeStatus } from "@/hooks/useAffiliateCodeStatus";
+import { useAffiliateGateStore } from "@/stores/affiliateGateStore";
+import { useLatestRef } from "@/hooks/useLatestRef";
 
 import { isPartnerApprovalPending } from '@/config/partners/availability';
 
@@ -170,8 +174,10 @@ function EnableTradingButton({
   className,
   onOpen,
   variant,
+  disabled = false,
 }: AuthActionButtonProps & {
   onOpen: () => void;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const { isLoggingIn } = useAuth();
@@ -181,6 +187,7 @@ function EnableTradingButton({
       type="button"
       variant={variant}
       onClick={onOpen}
+      disabled={disabled}
       loading={isLoggingIn}
       className={cn("py-2 font-bold text-sm", className)}
     >
@@ -304,8 +311,16 @@ function AuthModal({
 }
 
 function useEnableTradingModal(onAuthenticated?: () => void) {
-  const { address } = useAccount();
+  const { address, isConnected } = useAccount();
+  const currentWallet = useLatestRef({ address, isConnected });
+  const activeRef = useRef(true);
+  const checkingRef = useRef(false);
+  const ensureAffiliate = useAffiliateGate(AFFILIATE_SUMMARY_STALE_TIME_MS);
   const { login, isLoggingIn } = useAuth();
+  useEffect(() => {
+    activeRef.current = true;
+    return () => { activeRef.current = false; };
+  }, []);
   const [modalOpen, setModalOpen] = useState(false);
   const [showDepositAfterEnable, setShowDepositAfterEnable] = useState(false);
   const [stayConnected, setStayConnected] = useState(DEFAULT_STAY_CONNECTED);
@@ -343,9 +358,21 @@ function useEnableTradingModal(onAuthenticated?: () => void) {
   ]);
 
   const openEnableTradingModal = useCallback(() => {
-    setShowDepositAfterEnable(false);
-    setModalOpen(true);
-  }, []);
+    if (checkingRef.current) return;
+    checkingRef.current = true;
+    const originalAddress = address?.toLowerCase();
+    const openIfCurrent = () => {
+      if (!activeRef.current || currentWallet.current.isConnected !== isConnected ||
+          currentWallet.current.address?.toLowerCase() !== originalAddress) return;
+      setShowDepositAfterEnable(false);
+      setModalOpen(true);
+    };
+    void ensureAffiliate().then(openIfCurrent).catch(() => {
+      if (activeRef.current && useAffiliateGateStore.getState().requested) {
+        useAffiliateGateStore.getState().setContinuation(openIfCurrent);
+      }
+    }).finally(() => { checkingRef.current = false; });
+  }, [address, currentWallet, ensureAffiliate, isConnected]);
 
   const establishConnection = useCallback(() => {
     login({
@@ -485,6 +512,7 @@ export function AuthGuardButton({
   forceLogin = false,
   onAuthenticated,
 }: AuthGuardButtonProps) {
+  const { status: affiliateStatus } = useAffiliateCodeStatus();
   const resolvedGuardState = useAuthGuardState(showMobileQrRescanMessage);
   const guardState = forceLogin ? "enable-trading" : resolvedGuardState;
   const needsAuth = isBlockingAuthGuardState(guardState);
@@ -508,6 +536,12 @@ export function AuthGuardButton({
 
   if (isPartnerApprovalPending()) {
     return null;
+  }
+
+  if (guardState === "enable-trading" &&
+      affiliateStatus !== "available" && affiliateStatus !== "unconfigured") {
+    return <EnableTradingButton className={className} variant={connectOrEnableVariant ?? variant}
+      disabled onOpen={enableTradingModal.openEnableTradingModal} />;
   }
 
   if (passthrough && needsAuth) {

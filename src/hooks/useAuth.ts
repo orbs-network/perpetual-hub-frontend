@@ -5,7 +5,9 @@ import { useAuthStore } from "../stores/authStore";
 import { useAuthSession } from "./useAuthSession";
 import { signLogin } from "../utils/signing";
 import { login as apiLogin } from "../api/auth";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { publicEnvironment } from "@/config/partners";
+import { verifyAffiliateCode } from "@/hooks/useAffiliateCodeStatus";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { toast } from "sonner";
 import { isMobile } from "@/config/wagmi";
@@ -29,6 +31,7 @@ import {
 export function useAuth() {
   const { t } = useTranslation();
   const config = useConfig();
+  const queryClient = useQueryClient();
   const {
     address,
     isConnected,
@@ -78,6 +81,9 @@ export function useAuth() {
       if (!chainId) {
         throw new Error(t("Wallet chain is still loading"));
       }
+
+      await verifyAffiliateCode(queryClient, publicEnvironment.affiliateId, 0);
+      if (connectionVersion !== getWalletConnectionVersion()) return;
 
       const nextSessionKey = generatePrivateKey();
       const sessionAccount = privateKeyToAccount(nextSessionKey);
@@ -147,7 +153,9 @@ export function useAuth() {
           return;
         }
       }
-      toast.error(t("Login failed"));
+      if (error.message !== "Affiliate referral code is pending") {
+        toast.error(t("Login failed"));
+      }
     },
   });
 

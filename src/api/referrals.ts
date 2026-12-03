@@ -1,14 +1,6 @@
 import apiClient from "./client";
 import { safeUpperCase } from "@/lib/string";
 
-export interface CreateReferralCodeRequest {
-  partnerId: string;
-  user: string;
-  code: string;
-  timestamp: number;
-  signature: string;
-}
-
 export interface LinkReferralCodeRequest {
   partnerId: string;
   user: string;
@@ -17,26 +9,12 @@ export interface LinkReferralCodeRequest {
   signature: string;
 }
 
-export interface ReferralCodeResponse {
-  code: string;
-  partnerId: string;
-  creatorAddress: string;
-  createdAt: number;
-}
-
 export interface ReferralLinkResponse {
   partnerId: string;
   userAddress: string;
   code: string;
   referrerAddress: string;
   linkedAt: number;
-}
-
-export interface ReferralCheckResponse {
-  valid: boolean;
-  code?: string;
-  partnerId?: string;
-  creatorAddress?: string;
 }
 
 export interface CreatedReferralCodeSummary {
@@ -69,18 +47,6 @@ export function normalizePartnerId(partnerId: string) {
   return partnerId.trim();
 }
 
-export async function createReferralCode(
-  request: CreateReferralCodeRequest,
-  signal?: AbortSignal,
-): Promise<ReferralCodeResponse> {
-  const response = await apiClient.post<ReferralCodeResponse>(
-    "/api/v1/referrals/code",
-    request,
-    { signal },
-  );
-  return response.data;
-}
-
 export async function linkReferralCode(
   request: LinkReferralCodeRequest,
   signal?: AbortSignal,
@@ -93,19 +59,25 @@ export async function linkReferralCode(
   return response.data;
 }
 
+/** Validate the backend response before treating a code as registered. */
 export async function checkReferralCode(
   partnerId: string,
   code: string,
   signal?: AbortSignal,
-): Promise<ReferralCheckResponse> {
-  const response = await apiClient.get<ReferralCheckResponse>(
-    `/api/v1/referrals/check/${encodeURIComponent(normalizeReferralCode(code))}`,
-    {
-      params: { partnerId: normalizePartnerId(partnerId) },
-      signal,
-    },
+): Promise<{ valid: boolean }> {
+  const normalizedCode = normalizeReferralCode(code);
+  const response = await apiClient.get<unknown>(
+    `/api/v1/referrals/check/${encodeURIComponent(normalizedCode)}`,
+    { params: { partnerId: normalizePartnerId(partnerId) }, signal },
   );
-  return response.data;
+  const data = response.data;
+  if (typeof data !== "object" || data === null || !("valid" in data) ||
+      typeof data.valid !== "boolean" ||
+      ("code" in data && (typeof data.code !== "string" || normalizeReferralCode(data.code) !== normalizedCode)) ||
+      ("partnerId" in data && data.partnerId !== normalizePartnerId(partnerId))) {
+    throw new Error("Invalid referral code status response");
+  }
+  return { valid: data.valid };
 }
 
 export async function getUserReferralSummary(

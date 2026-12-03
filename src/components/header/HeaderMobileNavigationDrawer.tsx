@@ -98,18 +98,6 @@ export function HeaderMobileNavigationDrawer({
           >
             {t("header.portfolio")}
           </MobileDrawerLink>
-          <MobileDrawerLink
-            to={appRoutes.rewards(queryString)}
-            active={pathname === ROUTE_PATHS.rewards}
-          >
-            {t("header.rewards")}
-          </MobileDrawerLink>
-          <MobileDrawerLink
-            to={appRoutes.points(queryString)}
-            active={pathname === ROUTE_PATHS.points}
-          >
-            {t("header.points")}
-          </MobileDrawerLink>
         </nav>
       </DrawerContent>
     </Drawer>
