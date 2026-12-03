@@ -1,11 +1,12 @@
 import type { PartnerChainConfig } from './types';
+import { PARTNER_ID } from './identity';
 
 /** Local chain registry for the temporary discovery API. Replace with server data. */
 export const registry: {
   partnerId: string;
   chains: readonly PartnerChainConfig[];
 } = {
-  partnerId: 'global',
+  partnerId: PARTNER_ID,
   chains: [{
     chainId: 42161,
     chainName: 'Arbitrum One',

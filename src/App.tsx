@@ -44,12 +44,6 @@ const RollupDetailPage = lazy(() =>
 const PortfolioPage = lazy(() =>
   import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })),
 );
-const RewardsPage = lazy(() =>
-  import("./pages/RewardsPage").then((m) => ({ default: m.RewardsPage })),
-);
-const PointsPage = lazy(() =>
-  import("./pages/PointsPage").then((m) => ({ default: m.PointsPage })),
-);
 import { isPartnerApprovalPending } from './config/partners/availability';
 import { wagmiConfig } from "./config/wagmi";
 import { getThemeColorScheme, partner } from "./config/partners";
@@ -227,8 +221,6 @@ function App() {
                         path={ROUTE_PATHS.portfolio}
                         element={<PortfolioPage />}
                       />
-                      <Route path={ROUTE_PATHS.rewards} element={<RewardsPage />} />
-                      <Route path={ROUTE_PATHS.points} element={<PointsPage />} />
                       <Route
                         path={ROUTE_PATHS.home}
                         element={<RedirectToDefaultTrade />}

@@ -6,6 +6,7 @@ import {
 } from "./src/config/apiEndpoints";
 import { createPartnerConfig } from "./src/config/partners/default";
 import { resolvePublicEnvironment } from "./src/config/partners/environment";
+import { PARTNER_ID } from "./src/config/partners/identity";
 import type { PartnerConfig } from "./src/config/partners/types";
 
 /** Development-only proxy for the public backend defined in apiEndpoints.ts. */
@@ -152,11 +153,11 @@ function partnerHtmlMetadataPlugin(partner: PartnerConfig): PluginOption {
 export default defineConfig(({ mode, command, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const environment = resolvePublicEnvironment({ ...env, ...process.env });
-  const selectedPartner = createPartnerConfig(environment.partnerId);
+  const selectedPartner = createPartnerConfig(PARTNER_ID);
   return {
     plugins: [react(), partnerHtmlMetadataPlugin(selectedPartner)],
     define: {
-      "import.meta.env.VITE_PARTNER": JSON.stringify(environment.partnerId),
+      "import.meta.env.VITE_AFFILIATE_ID": JSON.stringify(environment.affiliateId),
       "import.meta.env.VITE_WALLETCONNECT_PROJECT_ID": JSON.stringify(environment.walletConnectProjectId),
     },
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },

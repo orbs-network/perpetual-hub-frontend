@@ -7,9 +7,7 @@ export const ROUTE_PATHS = {
   explorer: "/explorer",
   explorerRollup: "/explorer/:rollupId",
   home: "/",
-  points: "/points",
   portfolio: "/portfolio",
-  rewards: "/rewards",
   trade: "/trade",
   tradeSymbol: "/trade/:symbolSlug",
 } as const;
@@ -45,9 +43,7 @@ export const appRoutes = {
       search,
     ),
   home: (search = "") => withRouteSearch(ROUTE_PATHS.home, search),
-  points: (search = "") => withRouteSearch(ROUTE_PATHS.points, search),
   portfolio: (search = "") => withRouteSearch(ROUTE_PATHS.portfolio, search),
-  rewards: (search = "") => withRouteSearch(ROUTE_PATHS.rewards, search),
   trade: (symbol?: string, search = "") =>
     withRouteSearch(tradePathForSymbol(symbol), search),
 } as const;

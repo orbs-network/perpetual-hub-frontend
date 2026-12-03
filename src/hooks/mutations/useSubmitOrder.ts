@@ -11,6 +11,7 @@ import {
 } from "@/utils/formatting";
 
 import { useActiveAddress } from "@/hooks/useActiveAddress";
+import { useAffiliateGate } from "@/hooks/useAffiliateGate";
 import { useSupportedChainId } from "@/hooks/useSupportedChainId";
 
 // All prices are exact backend/TEE PriceScale (1e18) bigints.
@@ -199,6 +200,7 @@ export function useSubmitOrder() {
   const address = useActiveAddress();
   const sessionKey = useAuthSession().sessionKey;
   const chainId = useSupportedChainId();
+  const ensureAffiliate = useAffiliateGate();
 
   return useMutation({
     mutationFn: async ({
@@ -213,6 +215,10 @@ export function useSubmitOrder() {
       }
       if (!chainId) {
         throw new Error(t("Wallet chain is still loading"));
+      }
+
+      if (!input.reduceOnly && !input.closePosition) {
+        await ensureAffiliate();
       }
 
       if (validationFn) {

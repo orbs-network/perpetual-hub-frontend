@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { useOrderOperationsStore } from "@/stores/orderOperationsStore";
 import { useOnOrdersChangeCallback } from "./useOnOrdersChangeCallback";
 import { useTranslation } from "@/hooks/useSafeTranslation";
+import { useAffiliateGate } from "@/hooks/useAffiliateGate";
 import {
   getInvalidAttachedTpSlTriggerPriceMessage,
 } from "@/lib/tpSlValidation";
@@ -239,6 +240,7 @@ function buildBracket(
 export function useSubmitFormOrder() {
   const { t } = useTranslation();
   const { mutateAsync: submitOrder } = useSubmitOrder();
+  const ensureAffiliate = useAffiliateGate();
   const {
     marginInfo,
     effectiveReduceOnly,
@@ -439,6 +441,8 @@ export function useSubmitFormOrder() {
         }
 
         if (isFlipOrder && !isFlipCloseOnly) {
+          // Check affiliate eligibility before closing either leg of a flip.
+          await ensureAffiliate();
           // Reject a known-invalid opening leg before closing the live position.
           // The opening submission still rechecks after the close completes.
           await validationFn();

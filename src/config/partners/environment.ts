@@ -1,26 +1,22 @@
 export interface PublicEnvironmentInput {
   readonly [key: string]: unknown;
-  VITE_PARTNER?: string;
+  VITE_AFFILIATE_ID?: string;
   VITE_WALLETCONNECT_PROJECT_ID?: string;
 }
 
 export interface PublicEnvironment {
-  partnerId: string;
+  affiliateId: string;
   walletConnectProjectId: string;
-}
-
-export function resolvePartnerId(value: string | undefined): string {
-  const id = value?.trim();
-  if (!id || !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) {
-    throw new Error('VITE_PARTNER must contain a partner ID using letters, numbers, underscores or hyphens.');
-  }
-  return id;
 }
 
 /** The same validated deployment inputs are used by Vite and browser startup. */
 export function resolvePublicEnvironment(env: PublicEnvironmentInput): Readonly<PublicEnvironment> {
+  const affiliateId = (env.VITE_AFFILIATE_ID ?? '').trim().toUpperCase();
+  if (affiliateId && !/^[A-Z0-9_-]{1,30}$/.test(affiliateId)) {
+    throw new Error('VITE_AFFILIATE_ID must be a referral code of up to 30 letters, numbers, underscores or hyphens.');
+  }
   return Object.freeze({
-    partnerId: resolvePartnerId(env.VITE_PARTNER),
+    affiliateId,
     walletConnectProjectId: env.VITE_WALLETCONNECT_PROJECT_ID?.trim() || '',
   });
 }

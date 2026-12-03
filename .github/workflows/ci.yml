@@ -7,8 +7,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      VITE_PARTNER: global
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

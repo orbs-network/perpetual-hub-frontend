@@ -122,15 +122,6 @@ export const LEVERAGE_TYPES = {
   ],
 } as const;
 
-export const CREATE_REFERRAL_CODE_TYPES = {
-  CreateReferralCode: [
-    { name: 'user', type: 'address' },
-    { name: 'partnerId', type: 'string' },
-    { name: 'code', type: 'string' },
-    { name: 'timestamp', type: 'uint256' },
-  ],
-} as const;
-
 export const LINK_REFERRAL_CODE_TYPES = {
   LinkReferralCode: [
     { name: 'partnerChainKeyHash', type: 'bytes32' },

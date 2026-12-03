@@ -5,6 +5,7 @@ import { getThemeColorScheme } from '@/config/partners';
 import { useAppliedThemeColors } from '@/hooks/useAppliedThemeColors';
 import { useTranslation } from '@/hooks/useSafeTranslation';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useAffiliateCodeStatus } from '@/hooks/useAffiliateCodeStatus';
 import { isPartnerApprovalPending } from '@/config/partners/availability';
 
 const AVAILABILITY_TOASTER_ID = 'partner-availability';
@@ -14,6 +15,20 @@ export function ToastContainer() {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const pending = isPartnerApprovalPending() && !isMobile;
+  const { status: affiliateStatus, refetch: retryAffiliate } = useAffiliateCodeStatus();
+  useEffect(() => {
+    if (affiliateStatus === "pending") {
+      toast.warning(t("Affiliate ID is pending. Trading will be available when it is registered."),
+        { id: "affiliate-status", duration: 10000 });
+    } else if (affiliateStatus === "error") {
+      toast.error(t("Unable to verify the affiliate ID. Please retry."), {
+        id: "affiliate-status", duration: 10000,
+        action: { label: t("Retry"), onClick: () => { void retryAffiliate(); } },
+      });
+    } else {
+      toast.dismiss("affiliate-status");
+    }
+  }, [affiliateStatus, retryAffiliate, t]);
   useEffect(() => {
     if (!pending) return;
     const id = toast.message(t('This app will be available soon'), {

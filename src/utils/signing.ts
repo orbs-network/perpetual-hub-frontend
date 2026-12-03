@@ -5,7 +5,6 @@ import type { Config } from 'wagmi';
 import {
   BRACKET_ORDER_TYPES,
   CANCEL_TYPES,
-  CREATE_REFERRAL_CODE_TYPES,
   createEIP712Domain,
   createPartnerChainKeyHash,
   createTermsAcceptanceDomain,
@@ -331,26 +330,6 @@ export interface ReferralCodeTypedDataParams {
   code: string;
   timestamp: bigint;
   chainId: number;
-}
-
-export function buildCreateReferralCodeTypedData({
-  user,
-  partnerId,
-  code,
-  timestamp,
-  chainId,
-}: ReferralCodeTypedDataParams) {
-  return {
-    domain: createEIP712Domain(chainId),
-    types: CREATE_REFERRAL_CODE_TYPES,
-    primaryType: 'CreateReferralCode',
-    message: {
-      user,
-      partnerId,
-      code,
-      timestamp,
-    },
-  } as const;
 }
 
 export function buildLinkReferralCodeTypedData({

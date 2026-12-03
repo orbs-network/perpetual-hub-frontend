@@ -1,4 +1,11 @@
 {
+  "Affiliate ID is pending. Trading will be available when it is registered.": "Affiliate ID is pending. Trading will be available when it is registered.",
+  "Unable to verify the affiliate ID. Please retry.": "Unable to verify the affiliate ID. Please retry.",
+  "Confirm trading partner": "Confirm trading partner",
+  "To trade on {{appName}}, sign a message linking your wallet to referral code {{code}}.": "To trade on <strong>{{appName}}</strong>, sign a message linking your wallet to referral code <strong>{{code}}</strong>.",
+  "Sign to link wallet": "Sign to link wallet",
+  "Unable to verify the referral code. Please retry.": "Unable to verify the referral code. Please retry.",
+  "This account is linked to {{linkedCode}}. Opening trades requires {{code}}.": "This account is linked to {{linkedCode}}. Opening trades requires {{code}}.",
   "Loading supported chains…": "Loading supported chains…",
   "Unable to load supported chains. Please try again.": "Unable to load supported chains. Please try again.",
   "Chart controls": "Chart controls",
@@ -82,8 +89,6 @@
     "navigationMenu": "Navigation Menu",
     "trade": "Trade",
     "portfolio": "Portfolio",
-    "rewards": "Rewards",
-    "points": "Points",
     "deposit": "Deposit",
     "tradeOnMobile": "Trade On Mobile"
   },

@@ -104,7 +104,7 @@ export const defaultPartner: Omit<PartnerConfig, 'id'> = {
   },
 };
 
-/** The backend partner identity is supplied explicitly by the build environment. */
+/** Create the appearance for the backend partner identity. */
 export function createPartnerConfig(id: string): PartnerConfig {
   return { ...defaultPartner, id };
 }
