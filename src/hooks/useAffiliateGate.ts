@@ -20,10 +20,10 @@ export async function verifyAffiliateReferral(queryClient: QueryClient, address:
     });
     if (normalizeReferralCode(summary.linkedCode?.code) === affiliateId) return;
   } catch {
-    useAffiliateGateStore.getState().request();
+    useAffiliateGateStore.getState().request(address);
     throw new Error("Unable to verify the affiliate referral code");
   }
-  useAffiliateGateStore.getState().request();
+  useAffiliateGateStore.getState().request(address);
   throw new Error("Join the affiliate referral code before trading");
 }
 

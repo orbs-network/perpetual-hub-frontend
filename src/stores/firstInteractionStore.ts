@@ -1,12 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Hex } from "viem";
 import { TERMS_ACCEPTANCE_VERSION } from "@/lib/termsAcceptance";
 
 interface TermsAcceptanceRecord {
   address: string;
-  chainId: number;
-  signature: Hex;
   termsVersion: string;
   timestamp: number;
 }
@@ -37,7 +34,7 @@ export function hasAcceptedTermsInState(
   return (
     record?.address === key &&
     record.termsVersion === TERMS_ACCEPTANCE_VERSION &&
-    !!record.signature
+    Number.isFinite(record.timestamp)
   );
 }
 

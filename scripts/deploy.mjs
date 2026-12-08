@@ -11,7 +11,7 @@ export const DEPLOY_TARGET = Object.freeze({
   projectId: 'prj_RuNXiM0iYR0PRNn47ElA3M46GsLS',
   orgId: 'team_t6YZC010wIUd8yFGN6mkglL9',
 });
-const publicKeys = ['VITE_AFFILIATE_ID', 'VITE_WALLETCONNECT_PROJECT_ID'];
+const publicKeys = ['VITE_DEX_ID', 'VITE_WALLETCONNECT_PROJECT_ID'];
 const excludedDirectories = new Set([
   '.git', '.vercel', 'node_modules', 'dist', 'dist-ssr', 'coverage',
   '.playwright-cli', 'playwright-report', 'test-results',

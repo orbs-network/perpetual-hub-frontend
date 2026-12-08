@@ -157,7 +157,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
   return {
     plugins: [react(), partnerHtmlMetadataPlugin(selectedPartner)],
     define: {
-      "import.meta.env.VITE_AFFILIATE_ID": JSON.stringify(environment.affiliateId),
+      "import.meta.env.VITE_DEX_ID": JSON.stringify(environment.affiliateId),
       "import.meta.env.VITE_WALLETCONNECT_PROJECT_ID": JSON.stringify(environment.walletConnectProjectId),
     },
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },

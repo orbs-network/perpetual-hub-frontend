@@ -368,7 +368,7 @@ function useEnableTradingModal(onAuthenticated?: () => void) {
       setModalOpen(true);
     };
     void ensureAffiliate().then(openIfCurrent).catch(() => {
-      if (activeRef.current && useAffiliateGateStore.getState().requested) {
+      if (activeRef.current && useAffiliateGateStore.getState().requestedFor === originalAddress) {
         useAffiliateGateStore.getState().setContinuation(openIfCurrent);
       }
     }).finally(() => { checkingRef.current = false; });
