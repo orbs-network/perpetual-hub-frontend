@@ -30,12 +30,13 @@ connecting a wallet and signing requests have their normal live meaning.
 ## Configure the partner and chains
 
 The backend partner ID is always `global` for API headers, WebSocket subscriptions,
-referral scope and signing. Set the optional `VITE_AFFILIATE_ID` in `.env.local`
-or the hosting build environment to show a referral join dialog before enabling
-trading. The app checks the code on startup: an unregistered code shows a pending
+referral scope and signing. Set the optional `VITE_DEX_ID` in `.env.local`
+or the hosting build environment to require that referral for trading. The app checks the code on startup: an unregistered code shows a pending
 notice and disables Enable Trading until a subsequent check succeeds. A failed
-check shows a separate retry notice. Connecting a wallet, accepting terms and confirming the referral are
-required before signing and linking. Opening orders require a fresh backend referral check
+check shows a separate retry notice. The Terms of Use dialog records policy acceptance for the connected wallet.
+When a referral needs linking, the same dialog requests one
+wallet signature for the referral. Acceptance is saved after the backend confirms
+the link. Wallets with an existing link or no referral can accept without signing. Opening orders require a fresh backend referral check
 matching the configured affiliate ID. Accounts linked to another code cannot open
 orders; cancellation and reduce-only exits remain available to existing authenticated
 sessions. A user without a session must first satisfy the affiliate requirement to
@@ -84,7 +85,7 @@ Configure document URLs in `src/config/partners/default.ts` when available.
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_AFFILIATE_ID` | Optional default referral code linked with wallet approval for users without a linked code. Up to 30 letters, numbers, underscores or hyphens; normalized to uppercase. |
+| `VITE_DEX_ID` | Optional default referral code linked with wallet approval for users without a linked code. Up to 30 letters, numbers, underscores or hyphens; normalized to uppercase. |
 | `VITE_WALLETCONNECT_PROJECT_ID` | Your own optional WalletConnect project ID for QR/mobile wallet pairing. Injected browser wallets remain available without it. |
 
 The affiliate ID and WalletConnect deployment inputs are validated once through

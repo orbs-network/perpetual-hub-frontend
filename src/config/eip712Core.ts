@@ -1,4 +1,4 @@
-import { sha256, stringToHex, zeroAddress, type Address, type Hex } from 'viem';
+import { sha256, stringToHex, type Address, type Hex } from 'viem';
 
 export function createProtocolEIP712Domain(
   chainId: number,
@@ -9,15 +9,6 @@ export function createProtocolEIP712Domain(
     version: '1',
     chainId: BigInt(chainId),
     verifyingContract,
-  } as const;
-}
-
-export function createTermsAcceptanceDomain(chainId: number) {
-  return {
-    name: 'PerpetualHubSignTransaction',
-    version: '1',
-    chainId,
-    verifyingContract: zeroAddress,
   } as const;
 }
 
@@ -32,15 +23,6 @@ export const LOGIN_TYPES = {
     { name: 'sessionPublicKey', type: 'string' },
     { name: 'sessionExpiresAt', type: 'uint256' },
     { name: 'timestamp', type: 'uint256' },
-  ],
-} as const;
-
-export const TERMS_ACCEPTANCE_PRIMARY_TYPE = 'PerpetualHub:AcceptTerms';
-
-export const TERMS_ACCEPTANCE_TYPES = {
-  'PerpetualHub:AcceptTerms': [
-    { name: 'perpetualHubChain', type: 'string' },
-    { name: 'time', type: 'uint64' },
   ],
 } as const;
 

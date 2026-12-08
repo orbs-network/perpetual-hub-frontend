@@ -1,5 +1,5 @@
 import { signTypedData } from 'wagmi/actions';
-import { numberToHex, type Hex } from 'viem';
+import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import type { Config } from 'wagmi';
 import {
@@ -7,13 +7,10 @@ import {
   CANCEL_TYPES,
   createEIP712Domain,
   createPartnerChainKeyHash,
-  createTermsAcceptanceDomain,
   LEVERAGE_TYPES,
   LINK_REFERRAL_CODE_TYPES,
   LOGIN_TYPES,
   ORDER_TYPES,
-  TERMS_ACCEPTANCE_PRIMARY_TYPE,
-  TERMS_ACCEPTANCE_TYPES,
   WEBSOCKET_AUTH_TYPES,
   WITHDRAWAL_TYPES,
 } from '../config/eip712';
@@ -44,30 +41,6 @@ export async function signLogin({ config, chainId, user, sessionPublicKey, sessi
   });
 
   return signature;
-}
-
-export interface SignTermsAcceptanceParams {
-  config: Config;
-  chainId: number;
-  chainName: string;
-  timestamp: bigint;
-}
-
-export async function signTermsAcceptance({ config, chainId, chainName, timestamp }: SignTermsAcceptanceParams): Promise<Hex> {
-  const domain = createTermsAcceptanceDomain(chainId);
-  const message = {
-    type: 'acceptTerms',
-    signatureChainId: numberToHex(chainId),
-    perpetualHubChain: chainName,
-    time: timestamp,
-  };
-
-  return signTypedData(config, {
-    domain,
-    types: TERMS_ACCEPTANCE_TYPES,
-    primaryType: TERMS_ACCEPTANCE_PRIMARY_TYPE,
-    message,
-  });
 }
 
 function getSessionAccount(sessionKey: Hex) {

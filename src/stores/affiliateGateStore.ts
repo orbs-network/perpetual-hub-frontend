@@ -1,21 +1,21 @@
 import { create } from "zustand";
 
 export const useAffiliateGateStore = create<{
-  requested: boolean;
+  requestedFor: string | null;
   continuation: (() => void) | null;
-  request: () => void;
+  request: (address: string) => void;
   setContinuation: (continuation: () => void) => void;
   dismiss: () => void;
   complete: () => void;
 }>((set, get) => ({
-  requested: false,
+  requestedFor: null,
   continuation: null,
-  request: () => set({ requested: true, continuation: null }),
+  request: (address) => set({ requestedFor: address.toLowerCase(), continuation: null }),
   setContinuation: (continuation) => set({ continuation }),
-  dismiss: () => set({ requested: false, continuation: null }),
+  dismiss: () => set({ requestedFor: null, continuation: null }),
   complete: () => {
     const continuation = get().continuation;
-    set({ requested: false, continuation: null });
+    set({ requestedFor: null, continuation: null });
     continuation?.();
   },
 }));
