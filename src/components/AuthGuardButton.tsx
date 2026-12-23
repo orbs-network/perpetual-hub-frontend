@@ -1,6 +1,7 @@
 import { getCollateralSymbol } from "@/utils/collateralDisplay";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./ui/button";
+import { PendingTradingButton } from "./PendingTradingButton";
 import { Checkbox } from "./ui/checkbox";
 import { useAuth } from "../hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -512,7 +513,7 @@ export function AuthGuardButton({
   forceLogin = false,
   onAuthenticated,
 }: AuthGuardButtonProps) {
-  const { status: affiliateStatus } = useAffiliateCodeStatus();
+  const { registrationSatisfied, status: dexStatus } = useAffiliateCodeStatus();
   const resolvedGuardState = useAuthGuardState(showMobileQrRescanMessage);
   const guardState = forceLogin ? "enable-trading" : resolvedGuardState;
   const needsAuth = isBlockingAuthGuardState(guardState);
@@ -538,8 +539,10 @@ export function AuthGuardButton({
     return null;
   }
 
-  if (guardState === "enable-trading" &&
-      affiliateStatus !== "available" && affiliateStatus !== "unconfigured") {
+  if (guardState === "enable-trading" && !registrationSatisfied) {
+    if (dexStatus === "pending") {
+      return <PendingTradingButton className={className} variant={connectOrEnableVariant ?? variant} />;
+    }
     return <EnableTradingButton className={className} variant={connectOrEnableVariant ?? variant}
       disabled onOpen={enableTradingModal.openEnableTradingModal} />;
   }

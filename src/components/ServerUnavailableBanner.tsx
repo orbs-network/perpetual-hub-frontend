@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Clock3, WifiOff } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isPartnerApprovalPending } from '@/config/partners/availability';
+import { useAffiliateCodeStatus } from '@/hooks/useAffiliateCodeStatus';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useMarkets } from '@/hooks/useMarkets';
 import { useTranslation } from '@/hooks/useSafeTranslation';
@@ -18,10 +19,12 @@ export function ServerUnavailableBanner() {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const pending = isPartnerApprovalPending();
+  const { status: affiliateStatus } = useAffiliateCodeStatus();
+  const showPending = isMobile && (pending || affiliateStatus === "pending");
   const markets = useMarkets();
   const queryClient = useQueryClient();
   const connectionError = unavailable || markets.hasServiceError;
-  const showStatus = (isMobile && pending) || connectionError;
+  const showStatus = showPending || connectionError;
   const bannerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -57,9 +60,10 @@ export function ServerUnavailableBanner() {
     <section ref={bannerRef} role="status" aria-live="polite"
       className="sticky top-[var(--app-header-height)] z-40 shrink-0 border-b border-edge bg-surface text-content"
       data-testid="app-availability-status">
-      {isMobile && pending && <div className="flex items-center gap-2 px-3 py-2 text-xs" data-testid="mobile-activation-status">
+      {showPending && <div className="flex items-center gap-2 px-3 py-2 text-xs" data-testid="mobile-activation-status">
         <Clock3 aria-hidden="true" size={16} className="shrink-0 text-accent-primary" />
-        <p>{t('Waiting for dPERPS team activation.')}</p>
+        <p>{pending ? t('Waiting for dPERPS team activation.')
+          : t('Trading will be available soon once dex will be approved.')}</p>
       </div>}
       {connectionError && <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-edge px-3 py-2 text-xs" data-testid="trading-connection-error">
         <WifiOff aria-hidden="true" size={16} className="shrink-0 text-content-secondary" />

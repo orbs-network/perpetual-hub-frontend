@@ -17,18 +17,19 @@ export function ToastContainer() {
   const pending = isPartnerApprovalPending() && !isMobile;
   const { status: affiliateStatus, refetch: retryAffiliate } = useAffiliateCodeStatus();
   useEffect(() => {
-    if (affiliateStatus === "pending") {
-      toast.warning(t("Affiliate ID is pending. Trading will be available when it is registered."),
-        { id: "affiliate-status", duration: 10000 });
-    } else if (affiliateStatus === "error") {
-      toast.error(t("Unable to verify the affiliate ID. Please retry."), {
-        id: "affiliate-status", duration: 10000,
+    if (!isMobile && affiliateStatus === "pending") {
+      const id = toast.warning(t("Trading will be available soon once dex will be approved."),
+        { duration: Infinity, dismissible: false, closeButton: false });
+      return () => { toast.dismiss(id); };
+    }
+    if (affiliateStatus === "error") {
+      const id = toast.error(t("Unable to verify the DEX ID. Please retry."), {
+        duration: 10000,
         action: { label: t("Retry"), onClick: () => { void retryAffiliate(); } },
       });
-    } else {
-      toast.dismiss("affiliate-status");
+      return () => { toast.dismiss(id); };
     }
-  }, [affiliateStatus, retryAffiliate, t]);
+  }, [affiliateStatus, isMobile, retryAffiliate, t]);
   useEffect(() => {
     if (!pending) return;
     const id = toast.message(t('This app will be available soon'), {

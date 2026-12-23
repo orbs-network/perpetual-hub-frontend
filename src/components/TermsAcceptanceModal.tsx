@@ -6,6 +6,7 @@ import type { Address } from "viem";
 import { useAccount } from "wagmi";
 import { normalizeReferralCode } from "@/api/referrals";
 import { publicEnvironment } from "@/config/partners";
+import { useAffiliateCodeStatus } from "@/hooks/useAffiliateCodeStatus";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentPartnerChain } from "@/hooks/useCurrentPartnerChain";
 import { useTranslation } from "@/hooks/useSafeTranslation";
@@ -19,10 +20,12 @@ import { Dialog } from "./ui/dialog";
 export function TermsAcceptanceModal() {
   const { address, status } = useAccount();
   const { chainId } = useCurrentPartnerChain();
+  const { registrationSatisfied } = useAffiliateCodeStatus();
   const location = useLocation();
+  if (!address || status !== "connected" || !registrationSatisfied) return null;
+
   const urlCode = normalizeReferralCode(new URLSearchParams(location.search).get("ref"));
   const code = publicEnvironment.affiliateId || (/^[A-Z0-9_-]{1,30}$/.test(urlCode) ? urlCode : "");
-  if (!address || status !== "connected") return null;
   return <WalletTerms key={`${address}:${chainId}:${code}`} address={address} code={code} chainId={chainId} />;
 }
 

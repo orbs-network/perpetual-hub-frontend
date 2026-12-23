@@ -31,5 +31,6 @@ export function useAffiliateCodeStatus() {
   });
   const status = !code ? "unconfigured" : query.isError ? "error" :
     query.data?.valid === true ? "available" : query.data?.valid === false ? "pending" : "checking";
-  return { status, refetch: query.refetch } as const;
+  const registrationSatisfied = status === "available" || status === "unconfigured";
+  return { status, registrationSatisfied, refetch: query.refetch } as const;
 }

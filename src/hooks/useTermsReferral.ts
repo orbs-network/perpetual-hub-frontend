@@ -6,18 +6,17 @@ import { getUserReferralSummary, linkReferralCode, normalizeReferralCode } from 
 import { partner, publicEnvironment } from "@/config/partners";
 import { getWalletConnectionVersion } from "@/lib/walletDisconnect";
 import { buildLinkReferralCodeTypedData } from "@/utils/signing";
-import { useAffiliateCodeStatus, verifyAffiliateCode } from "./useAffiliateCodeStatus";
+import { verifyAffiliateCode } from "./useAffiliateCodeStatus";
 import { AFFILIATE_SUMMARY_STALE_TIME_MS } from "./useAffiliateGate";
 
 export interface TermsReferralState {
-  status: "none" | "loading" | "pending" | "error" | "linked" | "mismatch" | "unlinked";
+  status: "none" | "loading" | "error" | "linked" | "mismatch" | "unlinked";
   linkedCode: string;
 }
 
 export function useTermsReferral(address: Address, code: string) {
   const config = useConfig();
   const queryClient = useQueryClient();
-  const affiliate = useAffiliateCodeStatus();
   const summaryKey = ["referralSummary", partner.id, address] as const;
   const summary = useQuery({
     queryKey: summaryKey,
@@ -30,9 +29,8 @@ export function useTermsReferral(address: Address, code: string) {
   const linkedCode = normalizeReferralCode(summary.data?.linkedCode?.code);
   function getStatus(): TermsReferralState["status"] {
     if (!code) return "none";
-    if (affiliate.status === "pending") return "pending";
-    if (affiliate.status === "error" || summary.isError) return "error";
-    if (affiliate.status === "checking" || !summary.isSuccess) return "loading";
+    if (summary.isError) return "error";
+    if (!summary.isSuccess) return "loading";
     if (!linkedCode) return "unlinked";
     if (publicEnvironment.affiliateId && linkedCode !== code) return "mismatch";
     return "linked";
@@ -68,7 +66,6 @@ export function useTermsReferral(address: Address, code: string) {
   }
 
   function retry() {
-    if (affiliate.status === "error") void affiliate.refetch();
     void summary.refetch();
   }
 

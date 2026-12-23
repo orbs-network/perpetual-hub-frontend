@@ -44,7 +44,6 @@ export function TermsAcceptanceForm({
   function getNotice() {
     switch (referral.status) {
       case "error": return t("Unable to verify the referral code. Please retry.");
-      case "pending": return t("Affiliate ID is pending. Trading will be available when it is registered.");
       case "mismatch": return t("This account is linked to {{linkedCode}}. Opening trades requires {{code}}.",
         { linkedCode: referral.linkedCode, code });
       case "linked": return t("Your wallet is linked to {{code}}.", { code: referral.linkedCode });
