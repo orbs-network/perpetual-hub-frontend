@@ -45,6 +45,8 @@ takes precedence over `?ref=`. This client-side restriction does not enforce
 attribution on other clients; the backend remains authoritative. Changes require a rebuild. Wallet icon URLs
 and referral links use the current browser origin.
 
+For Portal launches, set `VITE_BUILDER_NAME="Example Trading LLC"` in `.env.local` and in the preview and production build environments using the confirmed public builder name. Restart the dev server or rebuild after changes. Verify the “Operated by:” footer on both desktop and mobile. An empty value hides the name in the reference app.
+
 Appearance is configured separately in `src/config/partners/default.ts`. For
 branding use [$perpetual-hub-theme](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-theme/SKILL.md).
 For a partner-owned launch use [$perpetual-hub-dex-launch](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-dex-launch/SKILL.md).
@@ -86,9 +88,10 @@ Configure document URLs in `src/config/partners/default.ts` when available.
 | Variable | Purpose |
 | --- | --- |
 | `VITE_DEX_ID` | Optional default referral code linked with wallet approval for users without a linked code. Up to 30 letters, numbers, underscores or hyphens; normalized to uppercase. |
+| `VITE_BUILDER_NAME` | Public builder name without the “Operated by:” prefix. Blank or missing values hide the operator line. |
 | `VITE_WALLETCONNECT_PROJECT_ID` | Your own optional WalletConnect project ID for QR/mobile wallet pairing. Injected browser wallets remain available without it. |
 
-The affiliate ID and WalletConnect deployment inputs are validated once through
+Public deployment settings are normalized through
 `src/config/partners/environment.ts` in both Vite and the browser. The environment
 example lists every supported user setting. An empty WalletConnect project ID
 leaves injected wallets available.
@@ -213,7 +216,7 @@ Vercel link cannot change that target; pulled project settings are checked too.
 The script checks the public-source boundary before authentication and stages
 the current tracked and nonignored untracked source, including uncommitted
 edits. Real environment files, Git metadata, dependencies and cached builds are
-excluded from staging. Only the two public variables listed above are loaded,
+excluded from staging. Only the three public variables listed above are loaded,
 in this order: shell, `.env.production.local`, `.env.local`, `.env.production`,
 `.env`, then pulled Vercel production values. The first defined value wins; an
 explicitly empty WalletConnect ID disables pairing. A redacted pulled value

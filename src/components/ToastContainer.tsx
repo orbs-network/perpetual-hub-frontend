@@ -65,6 +65,8 @@ export function ToastContainer() {
       />}
       <Toaster
         position='bottom-right'
+        offset={{ bottom: 'min(30dvh, var(--footer-clearance, 32px))' }}
+        mobileOffset={{ bottom: 'min(40dvh, var(--footer-clearance, 16px))' }}
         theme={getThemeColorScheme(theme)}
         toastOptions={toastOptions}
         icons={{
