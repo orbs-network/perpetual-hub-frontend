@@ -1,3 +1,4 @@
+import { useAccount } from "wagmi";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { checkReferralCode } from "@/api/referrals";
 import { partner, publicEnvironment } from "@/config/partners";
@@ -32,5 +33,15 @@ export function useAffiliateCodeStatus() {
   const status = !code ? "unconfigured" : query.isError ? "error" :
     query.data?.valid === true ? "available" : query.data?.valid === false ? "pending" : "checking";
   const registrationSatisfied = status === "available" || status === "unconfigured";
-  return { status, registrationSatisfied, refetch: query.refetch } as const;
+  const creatorAddress = status === "available" ? query.data?.creatorAddress : undefined;
+  return { status, registrationSatisfied, creatorAddress, refetch: query.refetch } as const;
+}
+
+// The public registration check identifies the creator but does not report Portal URL edits.
+export function useDexRegistrationNotice() {
+  const { address, status } = useAccount();
+  const { creatorAddress, status: registration } = useAffiliateCodeStatus();
+  const builderDexId = status === "connected" && address && creatorAddress?.toLowerCase() === address.toLowerCase()
+    ? publicEnvironment.affiliateId : undefined;
+  return { status: registration, builderDexId };
 }

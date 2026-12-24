@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Clock3, WifiOff } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isPartnerApprovalPending } from '@/config/partners/availability';
-import { useAffiliateCodeStatus } from '@/hooks/useAffiliateCodeStatus';
+import { useDexRegistrationNotice } from '@/hooks/useAffiliateCodeStatus';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useMarkets } from '@/hooks/useMarkets';
 import { useTranslation } from '@/hooks/useSafeTranslation';
+import { DexUrlNotice } from './DexUrlNotice';
 import { Button } from './ui/button';
 
 import {
@@ -19,12 +20,12 @@ export function ServerUnavailableBanner() {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const pending = isPartnerApprovalPending();
-  const { status: affiliateStatus } = useAffiliateCodeStatus();
+  const { status: affiliateStatus, builderDexId } = useDexRegistrationNotice();
   const showPending = isMobile && (pending || affiliateStatus === "pending");
   const markets = useMarkets();
   const queryClient = useQueryClient();
   const connectionError = unavailable || markets.hasServiceError;
-  const showStatus = showPending || connectionError;
+  const showStatus = showPending || connectionError || !!builderDexId;
   const bannerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -60,6 +61,9 @@ export function ServerUnavailableBanner() {
     <section ref={bannerRef} role="status" aria-live="polite"
       className="sticky top-[var(--app-header-height)] z-40 shrink-0 border-b border-edge bg-surface text-content"
       data-testid="app-availability-status">
+      {builderDexId && <div className="px-3 py-2 text-center">
+        <DexUrlNotice dexId={builderDexId} />
+      </div>}
       {showPending && <div className="flex items-center gap-2 px-3 py-2 text-xs" data-testid="mobile-activation-status">
         <Clock3 aria-hidden="true" size={16} className="shrink-0 text-accent-primary" />
         <p>{pending ? t('Waiting for dPERPS team activation.')

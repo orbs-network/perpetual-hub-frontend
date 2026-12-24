@@ -3,6 +3,7 @@
   "Continue": "Continue",
   "Your wallet is linked to {{code}}.": "Your wallet is linked to {{code}}.",
   "Sign a message linking your wallet to referral code {{code}}.": "Sign a message linking your wallet to referral code <strong>{{code}}</strong>.",
+  "Add your DEX URL to activate Perps.": "Add your DEX URL to activate Perps.",
   "Trading will be available soon once dex will be approved.": "Trading will be available soon once dex will be approved.",
   "Unable to verify the DEX ID. Please retry.": "Unable to verify the DEX ID. Please retry.",
   "Confirm trading partner": "Confirm trading partner",

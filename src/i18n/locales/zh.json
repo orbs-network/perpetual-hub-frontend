@@ -3,6 +3,7 @@
   "Continue": "继续",
   "Your wallet is linked to {{code}}.": "您的钱包已关联推荐码 {{code}}。",
   "Sign a message linking your wallet to referral code {{code}}.": "请签署一条消息，将您的钱包关联到推荐码 <strong>{{code}}</strong>。",
+  "Add your DEX URL to activate Perps.": "添加 DEX 网址以启用 Perps。",
   "Trading will be available soon once dex will be approved.": "DEX 获批后即可交易。",
   "Unable to verify the DEX ID. Please retry.": "无法验证DEX ID，请重试。",
   "Confirm trading partner": "确认交易合作伙伴",

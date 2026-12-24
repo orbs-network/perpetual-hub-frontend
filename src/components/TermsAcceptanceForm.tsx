@@ -3,6 +3,8 @@ import { useTranslation } from "@/hooks/useSafeTranslation";
 import { partner, publicEnvironment } from "@/config/partners";
 import { Trans } from "react-i18next";
 import type { TermsReferralState } from "@/hooks/useTermsReferral";
+import { useDexRegistrationNotice } from "@/hooks/useAffiliateCodeStatus";
+import { DexUrlNotice } from "./DexUrlNotice";
 import { Checkbox } from "./ui/checkbox";
 import { Button } from "./ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
@@ -39,6 +41,7 @@ export function TermsAcceptanceForm({
   onSubmit, onDismiss, onSkipReferral,
 }: TermsAcceptanceFormProps) {
   const { t } = useTranslation();
+  const { builderDexId } = useDexRegistrationNotice();
   const [termsChecked, setTermsChecked] = useState(accepted);
   const [cookiesChecked, setCookiesChecked] = useState(accepted);
   function getNotice() {
@@ -115,6 +118,7 @@ export function TermsAcceptanceForm({
           </label>
         </div>
 
+        {builderDexId && <DexUrlNotice dexId={builderDexId} />}
         {notice && (
           <div aria-live="polite" className="break-words text-sm text-content-secondary">
             {notice}

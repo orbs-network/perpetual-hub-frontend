@@ -3,6 +3,7 @@
   "Continue": "続行",
   "Your wallet is linked to {{code}}.": "ウォレットは紹介コード {{code}} に紐付けられています。",
   "Sign a message linking your wallet to referral code {{code}}.": "ウォレットを紹介コード <strong>{{code}}</strong> に紐付けるメッセージに署名してください。",
+  "Add your DEX URL to activate Perps.": "Perpsを有効にするには、DEXのURLを追加してください。",
   "Trading will be available soon once dex will be approved.": "DEXが承認され次第、取引が可能になります。",
   "Unable to verify the DEX ID. Please retry.": "DEX IDを確認できませんでした。もう一度お試しください。",
   "Confirm trading partner": "取引パートナーの確認",

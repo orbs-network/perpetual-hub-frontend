@@ -3,6 +3,7 @@
   "Continue": "Continuer",
   "Your wallet is linked to {{code}}.": "Votre portefeuille est lié au code {{code}}.",
   "Sign a message linking your wallet to referral code {{code}}.": "Signez un message pour lier votre portefeuille au code de parrainage <strong>{{code}}</strong>.",
+  "Add your DEX URL to activate Perps.": "Ajoutez l’URL de votre DEX pour activer Perps.",
   "Trading will be available soon once dex will be approved.": "Le trading sera disponible dès que le DEX sera approuvé.",
   "Unable to verify the DEX ID. Please retry.": "Impossible de vérifier l’identifiant du DEX. Veuillez réessayer.",
   "Confirm trading partner": "Confirmer le partenaire de trading",

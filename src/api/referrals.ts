@@ -64,7 +64,7 @@ export async function checkReferralCode(
   partnerId: string,
   code: string,
   signal?: AbortSignal,
-): Promise<{ valid: boolean }> {
+): Promise<{ valid: boolean; creatorAddress?: string }> {
   const normalizedCode = normalizeReferralCode(code);
   const response = await apiClient.get<unknown>(
     `/api/v1/referrals/check/${encodeURIComponent(normalizedCode)}`,
@@ -77,7 +77,9 @@ export async function checkReferralCode(
       ("partnerId" in data && data.partnerId !== normalizePartnerId(partnerId))) {
     throw new Error("Invalid referral code status response");
   }
-  return { valid: data.valid };
+  const creatorAddress = "creatorAddress" in data && typeof data.creatorAddress === "string" &&
+    /^0x[0-9a-f]{40}$/i.test(data.creatorAddress) ? data.creatorAddress : undefined;
+  return { valid: data.valid, creatorAddress };
 }
 
 export async function getUserReferralSummary(
